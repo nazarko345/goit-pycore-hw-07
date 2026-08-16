@@ -18,16 +18,22 @@ class Name(Field):
 class Phone(Field):
     def __init__(self, value):
         if not value.isdigit() or len(value) != 10:
-            raise ValueError("Phone number must contain exactly 10 digits.")
+            raise ValueError(
+                "Phone number must contain exactly 10 digits."
+            )
         super().__init__(value)
 
 
 class Birthday(Field):
     def __init__(self, value):
         try:
-            self.value = datetime.strptime(value, "%d.%m.%Y").date()
+            self.value = datetime.strptime(
+                value, "%d.%m.%Y"
+            ).date()
         except ValueError:
-            raise ValueError("Invalid date format. Use DD.MM.YYYY")
+            raise ValueError(
+                "Invalid date format. Use DD.MM.YYYY"
+            )
 
     def __str__(self):
         return self.value.strftime("%d.%m.%Y")
@@ -40,7 +46,9 @@ class Record:
         self.birthday = None
 
     def __str__(self):
-        phones = "; ".join(p.value for p in self.phones)
+        phones = "; ".join(
+            phone.value for phone in self.phones
+        )
 
         if self.birthday:
             return (
@@ -49,7 +57,10 @@ class Record:
                 f"birthday: {self.birthday}"
             )
 
-        return f"Contact name: {self.name.value}, phones: {phones}"
+        return (
+            f"Contact name: {self.name.value}, "
+            f"phones: {phones}"
+        )
 
     def add_phone(self, phone):
         self.phones.append(Phone(phone))
@@ -108,33 +119,42 @@ class AddressBook(UserDict):
             birthday = record.birthday.value
 
             try:
-                birthday_this_year = birthday.replace(year=today.year)
+                birthday_this_year = birthday.replace(
+                    year=today.year
+                )
             except ValueError:
                 # Для 29 лютого
                 birthday_this_year = birthday.replace(
-                    year=today.year, day=28
+                    year=today.year,
+                    day=28
                 )
 
             if birthday_this_year < today:
                 try:
-                    birthday_this_year = birthday.replace(year=today.year + 1)
+                    birthday_this_year = birthday.replace(
+                        year=today.year + 1
+                    )
                 except ValueError:
                     birthday_this_year = birthday.replace(
-                        year=today.year + 1, day=28
+                        year=today.year + 1,
+                        day=28
                     )
 
             if today <= birthday_this_year <= end_date:
                 congratulation_date = birthday_this_year
 
+                # Якщо день народження припадає на суботу
                 if congratulation_date.weekday() == 5:
                     congratulation_date += timedelta(days=2)
+
+                # Якщо день народження припадає на неділю
                 elif congratulation_date.weekday() == 6:
                     congratulation_date += timedelta(days=1)
 
                 result.append({
                     "name": record.name.value,
-                    "congratulation_date": congratulation_date.strftime(
-                        "%d.%m.%Y"
+                    "congratulation_date": (
+                        congratulation_date.strftime("%d.%m.%Y")
                     )
                 })
 
@@ -146,10 +166,13 @@ def input_error(func):
     def inner(*args, **kwargs):
         try:
             return func(*args, **kwargs)
+
         except KeyError:
             return "Contact not found."
+
         except ValueError as error:
             return str(error)
+
         except IndexError:
             return "Please provide all required arguments."
 
@@ -161,6 +184,7 @@ def add_contact(args, book):
     name, phone, *_ = args
 
     record = book.find(name)
+
     message = "Contact updated."
 
     if record is None:
@@ -189,6 +213,15 @@ def change_contact(args, book):
 
 
 @input_error
+def delete_contact(args, book):
+    name = args[0]
+
+    book.delete(name)
+
+    return "Contact deleted."
+
+
+@input_error
 def show_phone(args, book):
     name = args[0]
 
@@ -200,16 +233,22 @@ def show_phone(args, book):
     if not record.phones:
         return "This contact has no phone numbers."
 
-    phones = "; ".join(phone.value for phone in record.phones)
+    phones = "; ".join(
+        phone.value for phone in record.phones
+    )
 
     return f"{name}: {phones}"
+
 
 @input_error
 def show_all(book):
     if not book.data:
         return "Address book is empty."
 
-    return "\n".join(str(record) for record in book.data.values())
+    return "\n".join(
+        str(record) for record in book.data.values()
+    )
+
 
 @input_error
 def add_birthday(args, book):
@@ -251,10 +290,12 @@ def birthdays(args, book):
 
     for birthday in upcoming:
         result.append(
-            f"{birthday['name']}: {birthday['congratulation_date']}"
+            f"{birthday['name']}: "
+            f"{birthday['congratulation_date']}"
         )
 
     return "\n".join(result)
+
 
 def parse_input(user_input):
     parts = user_input.strip().split()
@@ -262,10 +303,11 @@ def parse_input(user_input):
     if not parts:
         return "", []
 
-    cmd = parts[0].lower()
+    command = parts[0].lower()
     args = parts[1:]
 
-    return cmd, args
+    return command, args
+
 
 def main():
     book = AddressBook()
@@ -274,6 +316,7 @@ def main():
 
     while True:
         user_input = input("Enter a command: ")
+
         command, args = parse_input(user_input)
 
         if command in ["close", "exit"]:
@@ -288,6 +331,9 @@ def main():
 
         elif command == "change":
             print(change_contact(args, book))
+
+        elif command == "delete":
+            print(delete_contact(args, book))
 
         elif command == "phone":
             print(show_phone(args, book))
@@ -306,6 +352,7 @@ def main():
 
         else:
             print("Invalid command.")
+
 
 if __name__ == "__main__":
     main()
