@@ -123,7 +123,6 @@ class AddressBook(UserDict):
                     year=today.year
                 )
             except ValueError:
-                # Для 29 лютого
                 birthday_this_year = birthday.replace(
                     year=today.year,
                     day=28
@@ -143,19 +142,16 @@ class AddressBook(UserDict):
             if today <= birthday_this_year <= end_date:
                 congratulation_date = birthday_this_year
 
-                # Якщо день народження припадає на суботу
                 if congratulation_date.weekday() == 5:
                     congratulation_date += timedelta(days=2)
 
-                # Якщо день народження припадає на неділю
                 elif congratulation_date.weekday() == 6:
                     congratulation_date += timedelta(days=1)
 
                 result.append({
                     "name": record.name.value,
-                    "congratulation_date": (
+                    "congratulation_date":
                         congratulation_date.strftime("%d.%m.%Y")
-                    )
                 })
 
         return result
@@ -185,12 +181,12 @@ def add_contact(args, book):
 
     record = book.find(name)
 
-    message = "Contact updated."
-
     if record is None:
         record = Record(name)
         book.add_record(record)
         message = "Contact added."
+    else:
+        message = "Contact updated."
 
     if phone:
         record.add_phone(phone)
